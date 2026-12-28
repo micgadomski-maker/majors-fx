@@ -35,3 +35,5 @@
 .slg button span{display:flex;align-items:center;gap:6px}.slg i{width:12px;height:4px;border-radius:2px;flex:none}
 .slg button[aria-pressed=true]{background:var(--sel);border-color:var(--gold)}.slg .dim{opacity:.5}
 .seg button{padding:0 4px}
+/* skrypt TradingView ustawia pojemnikowi stałą wysokość, przez co podpis nachodził na tekst pod wykresem */
+.tradingview-widget-container{height:auto!important}
