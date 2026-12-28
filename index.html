@@ -619,7 +619,7 @@ const dist=(p,v)=>isE(p)?nf(v)+'\u00a0USD':isI(p)?nf(v,p==='DXY'?2:0)+'\u00a0pkt
 function setupy(){
   pair='SETUPY';mem.set('para',pair);layout(pair);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='3');if(b.dataset.g==='2')b.hidden=!I}
   dispatchEvent(new Event('majors:fxget'));
-  const A=PAIRS.filter(p=>p!=='SETUPY'&&p!=='SILA'&&(!isI(p)||I&&(p==='DXY'||K))).map(p=>{try{return setup(p)}catch(e){console.error(p,e);return null}}).filter(Boolean),ord=(a,b)=>b.sum-a.sum||b.s-a.s||Math.abs(b.bias)-Math.abs(a.bias);
+  const A=PAIRS.filter(p=>p!=='SETUPY'&&p!=='SILA'&&(!isI(p)||I&&(p==='DXY'||K))).map(p=>{try{return setup(p)}catch(e){console.error(p,e);return null}}).filter(Boolean),ord=(a,b)=>b.sum-a.sum||b.pl-a.pl||Math.abs(b.bias)-Math.abs(a.bias);
   const top={};
   for(const k of[1,-1]){
     const L=A.filter(x=>x.dir===k).sort(ord),T=top[k]=L.filter(x=>!x.obs).slice(0,3),Z=L.filter(x=>!T.includes(x));
