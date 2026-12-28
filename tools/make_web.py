@@ -25,6 +25,10 @@ def data(src,W):
     print('OK, zmienione: '+(', '.join(ch) or 'nic'))
 if sys.argv[1]=='--data': data(pathlib.Path(sys.argv[2]),pathlib.Path(sys.argv[3]));sys.exit()
 A,W=map(pathlib.Path,sys.argv[1:3]);h=(A/'index.html').read_text('utf-8')
+# fragmenty tylko dla wersji prywatnej: wycinane, a gdy coś zostanie, nic nie zapisujemy
+h=re.sub(r'/\*P\[\*/.*?/\*\]P\*/|<!--P\[-->.*?<!--\]P-->','',h,flags=re.S)
+if re.search(r"P\[|\]P|JOURNAL|s-pozycje|get\('trades'\)",h): sys.exit('BŁĄD: w stronie został fragment prywatny. Nic nie zapisano.')
+if (W/'data'/'trades.json').exists(): sys.exit('BŁĄD: data/trades.json nie może być w katalogu strony.')
 def R(a,b,k=1):
     global h
     if h.count(a)!=k: sys.exit(f'BŁĄD: wzorzec występuje {h.count(a)} razy zamiast {k}: {a[:80]}')
