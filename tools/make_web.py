@@ -1,7 +1,29 @@
 #!/usr/bin/env python3
-"""Składa wersję webową z aplikacji: make_web.py <katalog aplikacji> <katalog strony>
-index.html = strona aplikacji + miejsca na moduły na żywo; data/*.json bez planów z journala."""
+"""Składa wersję webową z aplikacji.
+make_web.py <katalog aplikacji> <katalog strony>        strona i dane
+make_web.py --data <katalog z plikami json> <katalog strony>   same dane (codzienne aktualizacje)
+index.html = strona aplikacji + miejsca na moduły na żywo; data/*.json bez planów z journala.
+Repozytorium jest publiczne: przy danych prywatnych skrypt niczego nie zapisuje i kończy się błędem."""
 import json,pathlib,re,sys
+NAMES=('market','calendar','banks','fxs','index','stocks')
+def data(src,W):
+    out={}
+    for n in NAMES:
+        f=src/f'{n}.json'
+        if not f.exists(): continue
+        d=json.loads(f.read_text('utf-8'))
+        if n=='market':
+            for q in d['pairs'].values(): q['plan']=''
+        out[n]=json.dumps(d,ensure_ascii=False,separators=(',',':'))
+    if not out: sys.exit('BŁĄD: brak plików json w '+str(src))
+    bad=[n for n,t in out.items() if re.search(r'ftmo|micha[łl]\b|drawdown|equity curve|saldo konta',t,re.I)]
+    if bad: sys.exit('BŁĄD, dane prywatne w: '+', '.join(bad)+'. Nic nie zapisano.')
+    (W/'data').mkdir(exist_ok=True);ch=[]
+    for n,t in out.items():
+        f=W/'data'/f'{n}.json'
+        if not f.exists() or f.read_text('utf-8')!=t: f.write_text(t,'utf-8');ch.append(n)
+    print('OK, zmienione: '+(', '.join(ch) or 'nic'))
+if sys.argv[1]=='--data': data(pathlib.Path(sys.argv[2]),pathlib.Path(sys.argv[3]));sys.exit()
 A,W=map(pathlib.Path,sys.argv[1:3]);h=(A/'index.html').read_text('utf-8')
 def R(a,b,k=1):
     global h
@@ -40,11 +62,4 @@ R(".then(r=>{[M,C,B,X,I,K]=r;",".then(r=>{const sg=JSON.stringify(r);if(sg===loa
 R("  let ow=0;const ro=new ResizeObserver","  if(load.r)return;load.r=1;let ow=0;const ro=new ResizeObserver")
 R("}).catch(()=>{$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});","}).catch(e=>{console.error(e);if(!M)$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});\nload();addEventListener('majors:reload',load);")
 R('</script>\n</body>','</script>\n</body>'); i=h.rindex('<script>\n{'); h=h[:i]+'<script src="live.js"></script>\n'+h[i:]
-(W/'index.html').write_text(h,'utf-8');(W/'data').mkdir(exist_ok=True)
-for n in('market','calendar','banks','fxs','index','stocks'):
-    d=json.loads((A/'data'/f'{n}.json').read_text('utf-8'))
-    if n=='market':
-        for q in d['pairs'].values(): q['plan']=''
-    (W/'data'/f'{n}.json').write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),'utf-8')
-bad=[p.name for p in [W/'index.html',*(W/'data').glob('*.json')] if re.search(r'ftmo|micha[łl]\b',p.read_text('utf-8'),re.I)]
-print('OK' if not bad else 'UWAGA, dane prywatne w: '+', '.join(bad))
+(W/'index.html').write_text(h,'utf-8');data(A/'data',W)
