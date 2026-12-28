@@ -17,7 +17,7 @@ function series(t0){
 const step=r=>[.02,.05,.1,.2,.5,1,2,5].find(s=>r/s<=4.5)??10;
 function chart(k){
   const s=S[k],el=$('g'+k),W=el.clientWidth;if(!W)return;
-  if(!s||s.length<2){el.innerHTML=`<p class="mute" style="padding:28px 0">${k==='d'?'Dzień':'Tydzień'} dopiero się zaczął. Linie pojawią się po drugim odczycie, zwykle w ciągu godziny.</p>`;$('l'+k).innerHTML='';return}
+  if(!s||s.length<2){el.innerHTML=`<p class="mute" style="padding:28px 0">Za mało odczytów od początku ${k==='d'?'dnia':'tygodnia'}. Linie pojawią się po następnym, zwykle w ciągu godziny.</p>`;$('l'+k).innerHTML='';return}
   const H=212,ml=48,mr=40,mt=10,mb=24,all=s.flatMap(p=>p.v);let lo=Math.min(0,...all),hi=Math.max(0,...all);const pad=Math.max((hi-lo)*.05,.01);lo-=pad;hi+=pad;
   const t0=s[0].t,t1=s.at(-1).t,x=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr),y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb),st=step(hi-lo);let g='';
   for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const z=Math.abs(v)<1e-9;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(${z?'--mute':'--line'})"/><text x="${ml-6}" y="${y(v)+4.5}" text-anchor="end" fill="var(--mute)">${z?'0':(v>0?'+':'−')+Math.abs(v).toFixed(st<.1?2:st%1?1:0).replace('.',',')+'%'}</text>`}
@@ -54,7 +54,16 @@ function draw(){
   $('td').textContent=now?'Od początku dnia':`Ostatni dzień (${dn(D.day)} ${dm(D.day)})`;$('hw').textContent=$('hd').textContent='';chart('w');chart('d');
   $('sn2').textContent=`Siła to średnia zmiana waluty wobec siedmiu pozostałych. Tydzień liczony od otwarcia rynku w niedzielę (${dm(D.week)}, ${hm(D.week)}), dzień od 0:00 czasu polskiego. Kursy odświeżają się co godzinę: exchangerate.fun. Materiał informacyjny, nie rekomendacja.`;
 }
-const get=()=>{if(Date.now()-last<6e4&&D)return draw();last=Date.now();fetch('fx.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.rows?.length)throw 0;D=j;err=false}).catch(()=>{err=true}).then(draw)};
+/* początek tygodnia rynkowego (nd 17:00 w Nowym Jorku) i dnia (0:00 w Polsce), jak w tools/fx.py */
+const clock=(t,z)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,weekday:'short',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(t*1e3).map(x=>[x.type,x.value]));return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)*86400+p.hour*3600+p.minute*60+ +p.second};
+const open=t=>{const c=clock(t,'America/New_York');return c>=61200&&c<=493200};
+/* gdy zapisany kurs ma ponad godzinę, strona dobiera najnowszy prosto ze źródła */
+let api=0;
+const top=()=>{const n=Date.now()/1e3,l=D?.rows.at(-1);if(!l||!on()||n-l[0]<3900||!open(n)||Date.now()-api<6e5)return;api=Date.now();
+  return fetch('https://api.exchangerate.fun/latest?base=USD').then(r=>r.json()).then(j=>{const t=+j.timestamp,w=[t,...D.cc.map(c=>+j.rates[c])];
+    if(!(t>D.rows.at(-1)[0])||!open(t)||w.some((x,i)=>!(x>0)||i&&Math.abs(Math.log(x/l[i]))>.05))return;
+    D.rows.push(w);D.week=t-clock(t,'America/New_York')+61200;D.day=t-clock(t,'Europe/Warsaw')%86400;draw()}).catch(()=>{})};
+const get=()=>{if(Date.now()-last<6e4&&D){draw();return top()}last=Date.now();fetch('fx.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.rows?.length)throw 0;D=j;err=false}).catch(()=>{err=true}).then(draw).then(top)};
 for(const k of'wd'){
   $('l'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;pick=pick===c?null:c;draw();$('l'+k).querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true})};
   const g=$('g'+k),end=()=>{if(!g.geo||!S[k]||S[k].length<2)return;const c=g.querySelector('.cur');if(c)c.innerHTML='';legend(k)};
