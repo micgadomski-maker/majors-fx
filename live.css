@@ -18,3 +18,7 @@
 .nw small{color:var(--mute);font-size:13px}
 .tabs button{font-size:13px}
 #lq .frame{background:transparent;color:#D9D3C2;border:1px solid #41526E;padding:0 12px}
+#lc iframe{height:410px!important}
+.tradingview-widget-copyright,.tradingview-widget-copyright a{color:var(--mute)!important}
+.tradingview-widget-copyright{font-size:13px!important;line-height:24px!important}
+#lq .tradingview-widget-copyright,#lq .tradingview-widget-copyright a{color:#D9D3C2!important}

@@ -2,7 +2,8 @@
 """Pobiera nagłówki z RSS i zapisuje news.json: news.py <plik wyjściowy> [stary news.json albo pliki .xml do próby]
 Bierze tylko tytuł, link i czas; oznacza pary i waluty, których dotyczy nagłówek."""
 import datetime as D,email.utils as E,html,json,pathlib,re,sys,urllib.request as U,xml.etree.ElementTree as X
-FEEDS=[('FXStreet','https://www.fxstreet.com/rss/news'),('FXStreet','https://www.fxstreet.com/rss/analysis'),('FXStreet','https://www.fxstreet.com/rss/stocks'),('ActionForex','https://www.actionforex.com/feed/')]
+# ActionForex: RSS do użytku niekomercyjnego, z podaniem źródła i linkiem do artykułu. FXStreet odmawia dostępu z GitHuba (403), więc go nie odpytujemy.
+FEEDS=[('ActionForex','https://www.actionforex.com/feed/')]
 PAIRS='EUR/USD GBP/USD AUD/USD NZD/USD USD/CHF USD/JPY GBP/AUD GBP/NZD EUR/AUD EUR/NZD EUR/CAD GBP/CAD'.split()
 KW={'EUR':r'\beuro?\b|EUR|eurozone|euro area|\bECB\b|Lagarde|German|France|French','GBP':r'GBP|pound|sterling|\bBoE\b|Bank of England|\bUK\b|Bailey|gilt',
 'JPY':r'JPY|\byen\b|\bBoJ\b|Bank of Japan|Ueda|Japan','CHF':r'CHF|swiss|\bSNB\b|franc\b','AUD':r'AUD|aussie|australia|\bRBA\b','NZD':r'NZD|kiwi|new zealand|\bRBNZ\b','CAD':r'CAD\b|loonie|canad|\bBoC\b',

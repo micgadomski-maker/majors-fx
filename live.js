@@ -28,12 +28,12 @@ function live(d){
   const q=tv($('lq'),'single-quote',{symbol:S,width:'100%',isTransparent:true,colorTheme:'dark',locale:'pl'},72,'Kurs '+p,page);
   /* zapisany kurs znika z nagłówka dopiero, gdy moduł na żywo naprawdę się pojawi */
   const ok=()=>{if(q.isConnected&&q.querySelector('iframe'))root.classList.add('live-ok')};new MutationObserver((_,o)=>{ok();if(q.querySelector('iframe'))o.disconnect()}).observe(q,{childList:true,subtree:true});
-  tv($('lc'),'advanced-chart',{autosize:true,symbol:S,interval:etf?'30':'60',timezone:'Europe/Warsaw',theme:t,style:'1',locale:'pl',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'},410,'Wykres '+p,page);
+  tv($('lc'),'advanced-chart',{width:'100%',height:410,symbol:S,interval:etf?'30':'60',timezone:'Europe/Warsaw',theme:t,style:'1',locale:'pl',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'},410,'Wykres '+p,page);
   $('ln').textContent=NOTE[p]??'Kurs i wykres odświeżają się same. Źródło notowań: FXCM.';
   $('lcal').hidden=!!etf;
   if(!etf)lazy($('lcalw'),()=>tv($('lcalw'),'events',{colorTheme:t,isTransparent:true,width:'100%',height:460,locale:'pl',importanceFilter:'0,1',countryFilter:d.cs.map(c=>LAND[c]).join(',')},460,'Kalendarz ekonomiczny','https://pl.tradingview.com/economic-calendar/'));
   if(etf){mapmode(mm);lazy($('lmap'),()=>tv($('lmap'),'stock-heatmap',{dataSource:p==='SPY'?'SPX500':'NASDAQ100',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',locale:'pl',colorTheme:t,hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'600'},600,'Heatmapa akcji','https://pl.tradingview.com/heatmap/stock/'))}
-  all=null;more=false;news();
+  mode=null;more=false;news();
 }
 addEventListener('majors:show',e=>live(e.detail));
 dark.addEventListener('change',()=>cur&&live(cur));
@@ -43,20 +43,21 @@ let mm='l';
 function mapmode(m){mm=m;for(const b of $('lmapt').children)b.setAttribute('aria-pressed',b.dataset.m===m);$('lmap').hidden=m!=='l';for(const e of document.querySelectorAll('#s-mapa>.card,#s-mapa>.acts'))e.hidden=m==='l';if(m!=='l')dispatchEvent(new Event('majors:map'))}
 $('lmapt').onclick=e=>{const b=e.target.closest('button');if(b)mapmode(b.dataset.m)};
 
-/* wiadomości: news.json odświeżany na GitHubie co ok. 15 minut */
-let N=null,all=null,more=false; /* all=null: szerszy filtr włącza się sam, gdy o parze są mniej niż 3 nagłówki */
+/* wiadomości: nagłówki o parze z news.json (GitHub odświeża go co ok. 15 minut) albo główne wiadomości TradingView */
+let N=null,mode=null,more=false; /* mode: own = para, wide = waluta lub rynek, tv = moduł TradingView; null = wybór automatyczny */
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4),d=new Date(t),hm=d.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'}),day=x=>x.toDateString();return m<1?'teraz':m<60?m+' min':day(d)===day(new Date())?hm:d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')+'<br>'+hm};
 function news(){
-  if(!cur)return;const p=cur.pair,idx=!p.includes('/'),box=$('nws');
-  if(!N){$('nwf').hidden=true;$('nwt').textContent='';if(N===false&&!box.querySelector('iframe'))lazy(box,()=>tv(box,'timeline',{feedMode:'all_symbols',displayMode:'compact',isTransparent:true,colorTheme:theme(),locale:'en',width:'100%',height:460},460,'Wiadomości','https://www.tradingview.com/news/'));return}
-  const [a,b]=p.split('/'),own=i=>idx?i.k.includes(p==='SPY'?'US500':p):i.k.includes(p)||i.k.includes(a)&&i.k.includes(b),wide=i=>idx?(p==='DXY'?i.k.includes('USD'):i.k.includes('US500')||i.k.includes('QQQ')):[a,b].some(c=>c!=='USD'&&i.k.includes(c));
-  all??=N.items.filter(own).length<3;
-  const L=N.items.filter(i=>all?wide(i)||own(i):own(i)),cut=more?L:L.slice(0,8),n2=idx?(p==='DXY'?'Cały USD':'Rynek akcji'):[a,b].filter(c=>c!=='USD').join(' i ');
-  $('nwf').hidden=false;$('nwf').innerHTML=`<button data-a="0" aria-pressed="${!all}">${p==='SPY'||p==='US500'?'S&amp;P 500':p==='QQQ'?'Nasdaq 100':p}</button><button data-a="1" aria-pressed="${all}">${n2}</button>`;
-  $('nwt').textContent='Sprawdzone '+new Date(N.t).toLocaleString('pl',{day:'numeric',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. Nagłówki po angielsku.';
-  box.innerHTML=(cut.map(i=>`<div class="nw"><time datetime="${esc(i.t)}">${ago(i.t)}</time><div><a href="${i.u.startsWith('https://')?esc(i.u):'#'}" target="_blank" rel="noopener">${esc(i.h)}</a><small>${esc(i.s)}</small></div></div>`).join('')||`<p class="sm mute">Brak nagłówków o ${esc(p)} z ostatnich dni. Sprawdź szerszy filtr wyżej.</p>`)+(L.length>8?`<button class="btn alt" data-more style="border:0;width:100%;margin-top:12px">${more?'Pokaż mniej':'Pokaż wszystkie '+L.length}</button>`:'');
+  if(!cur||N===null)return;const p=cur.pair,idx=!p.includes('/'),stk=idx&&p!=='DXY',box=$('nws'),I=N?N.items:[],[a,b]=p.split('/');
+  const own=i=>stk?i.k.includes(p==='QQQ'?'QQQ':'US500'):idx?i.k.includes('DXY'):i.k.includes(p)||i.k.includes(a)&&i.k.includes(b),wide=i=>own(i)||(stk?i.k.includes('US500')||i.k.includes('QQQ'):idx?i.k.includes('USD'):[a,b].some(c=>c!=='USD'&&i.k.includes(c)));
+  const L={own:I.filter(own),wide:I.filter(wide)},wn=stk?'Rynek akcji':idx?'USD':[a,b].filter(c=>c!=='USD').join(' i '),on=stk?(p==='QQQ'?'Nasdaq 100':'S&P 500'):p;
+  const m=mode??(stk?'tv':L.own.length>2?'own':L.wide.length?'wide':'tv');
+  $('nwf').hidden=false;$('nwf').innerHTML=[['own',on],['wide',wn],['tv','Ogólne']].filter(([k])=>k==='tv'||L[k].length).map(([k,n])=>`<button data-m="${k}" aria-pressed="${k===m}">${esc(n)}</button>`).join('');
+  if(m==='tv'){$('nwt').textContent='Główne wiadomości z rynków, po angielsku.';const k='tv'+theme();if(box.dataset.k!==k){box.dataset.k=k;lazy(box,()=>tv(box,'timeline',{feedMode:'all_symbols',displayMode:'compact',isTransparent:true,colorTheme:theme(),locale:'en',width:'100%',height:460},460,'Wiadomości','https://www.tradingview.com/news/'))}return}
+  box.dataset.k='';box.fill=null;const l=L[m],cut=more?l:l.slice(0,8);
+  $('nwt').textContent='Sprawdzone '+new Date(N.t).toLocaleString('pl',{day:'numeric',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. Nagłówki po angielsku, prowadzą do pełnych artykułów.';
+  box.innerHTML=cut.map(i=>`<div class="nw"><time datetime="${esc(i.t)}">${ago(i.t)}</time><div><a href="${i.u.startsWith('https://')?esc(i.u):'#'}" target="_blank" rel="noopener">${esc(i.h)}</a><small>${esc(i.s)}</small></div></div>`).join('')+(l.length>8?`<button class="btn alt" data-more style="border:0;width:100%;margin-top:12px">${more?'Pokaż mniej':'Pokaż wszystkie '+l.length}</button>`:'');
 }
-$('nwf').onclick=e=>{const b=e.target.closest('button');if(b){all=b.dataset.a==='1';more=false;news()}};
+$('nwf').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;more=false;news()}};
 $('nws').addEventListener('click',e=>{if(e.target.closest('[data-more]')){more=!more;news()}});
 const getNews=()=>fetch('news.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N=Array.isArray(j.items)&&j.items.length?j:false}).catch(()=>{N??=false}).then(news);
 
