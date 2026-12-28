@@ -588,7 +588,7 @@ function sNow(p,n){ /* kurs: zapisany albo nowszy godzinowy (tylko na stronie WW
 }
 function setup(p){
   const eq=isI(p)&&p!=='DXY',src=isE(p)?null:isI(p)?I[p]:M.pairs[p],d1=src?src.d1:K.etf[p],l=d1.at(-1);
-  const n=sNow(p,src?src.now:{p:l[4],t:l[0],close:true}),px=n.p,day=n.t.slice(0,10),adr=avg(d1.slice(-5).map(r=>r[2]-r[3])),old=d1.filter(r=>r[0]<day),mv=(px/(old.at(-5)??old[0])[4]-1)*100;
+  const lv=!src&&now(p),n=lv?.live?{p:lv.p,t:K.intra[p].t}:sNow(p,src?src.now:{p:l[4],t:l[0],close:true}),px=n.p,day=n.t.slice(0,10),adr=avg(d1.slice(-5).map(r=>r[2]-r[3])),old=d1.filter(r=>r[0]<day),mv=(px/(old.at(-5)??old[0])[4]-1)*100;
   let dir=0,why=[],s=0;const say=(t,a,b)=>{why.push([t,a+'/'+b]);s+=a};
   if(!eq){
     const w={EUR:57.6,JPY:13.6,GBP:11.9,CAD:9.1,CHF:3.6},sc=c=>M.currencies.find(x=>x.ccy===c),u=sc('USD');let b,yes,ret;
