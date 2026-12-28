@@ -61,5 +61,23 @@ R("Promise.all([...['market'","const load=()=>Promise.all([...['market'")
 R(".then(r=>{[M,C,B,X,I,K]=r;",".then(r=>{const sg=JSON.stringify(r);if(sg===load.s)return;load.s=sg;[M,C,B,X,I,K]=r;")
 R("  let ow=0;const ro=new ResizeObserver","  if(load.r)return;load.r=1;let ow=0;const ro=new ResizeObserver")
 R("}).catch(()=>{$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});","}).catch(e=>{console.error(e);if(!M)$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});\nload();addEventListener('majors:reload',load);")
-R('</script>\n</body>','</script>\n</body>'); i=h.rindex('<script>\n{'); h=h[:i]+'<script src="live.js"></script>\n'+h[i:]
+# zakładka „Ogólna”: siła walut (sila.js, fx.json)
+R('<button data-g="0">Majors</button>','<button data-g="3">Ogólna</button><button data-g="0">Majors</button>')
+R("GN=['Majors','Crossy','Indeksy'],PAIRS=GROUPS.flat(),lastIn=['EUR/USD','GBP/AUD','DXY']","GN=['Majors','Crossy','Indeksy','Ogólna'],PAIRS=[...GROUPS.flat(),'SILA'],lastIn=['EUR/USD','GBP/AUD','DXY','SILA']")
+R("banki:'Banki',newsy:'Newsy'};","banki:'Banki',newsy:'Newsy',sila:'Siła'};")
+R("SPY:ETF,QQQ:ETF};","SPY:ETF,QQQ:ETF,SILA:['sila']};")
+R("function show(p){\n","""function show(p){
+  document.body.classList.toggle('og',p==='SILA');
+  if(p==='SILA'){pair=p;mem.set('para',p);layout(p);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='3');if(b.dataset.g==='2')b.hidden=!I}
+    $('pair').textContent='Siła walut';$('px').textContent=$('pxl').textContent='';dispatchEvent(new Event('majors:sila'));return}
+""")
+R("if(w===ow)return;ow=w;","if(w===ow)return;ow=w;if(pair==='SILA')return;")
+R('<section id="s-newsy">','''<section id="s-sila" hidden>
+  <div class="sg"><div class="sh"><h2>Od początku tygodnia</h2><span class="sm mute num" id="hw"></span></div><div class="card"><div class="sgp" id="gw"></div><div class="slg" id="lw" role="group" aria-label="Legenda: tydzień"></div></div></div>
+  <div class="sg"><div class="sh"><h2 id="td">Od początku dnia</h2><span class="sm mute num" id="hd"></span></div><div class="card"><div class="sgp" id="gd"></div><div class="slg" id="ld" role="group" aria-label="Legenda: dzień"></div></div></div>
+  <p class="sm mute" style="margin-top:12px">Dotknij waluty w legendzie, aby ją wyróżnić. Przesuń palcem po wykresie, aby zobaczyć wartości z wybranej godziny.</p>
+  <p class="sm mute" id="sn2" style="margin-top:8px"></p>
+</section>
+<section id="s-newsy">''')
+R('</script>\n</body>','</script>\n</body>'); i=h.rindex('<script>\n{'); h=h[:i]+'<script src="live.js"></script>\n<script src="sila.js"></script>\n'+h[i:]
 (W/'index.html').write_text(h,'utf-8');data(A/'data',W)

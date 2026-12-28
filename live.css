@@ -22,3 +22,16 @@
 .tradingview-widget-copyright,.tradingview-widget-copyright a{color:var(--mute)!important}
 .tradingview-widget-copyright{font-size:13px!important;line-height:24px!important}
 #lq .tradingview-widget-copyright,#lq .tradingview-widget-copyright a{color:#D9D3C2!important}
+
+/* zakładka „Ogólna”: siła walut */
+:root{--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#008a17,#0aac23);--c6:light-dark(#6a4ce2,#9887ef);--c7:light-dark(#ec4647,#eb6263)}
+.og #lq,.og .pairs,.og .tabs,.og #s-live,.og #foot{display:none}
+.og .top{border-bottom:3px solid var(--gold)}.og{padding-bottom:20px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}.sh h2{margin:0;font-size:20px}.sh span{flex:none}
+.sg+.sg{margin-top:22px}
+.sgp{touch-action:pan-y;cursor:crosshair}.sgp svg{display:block;font-size:13px}.sgp svg text[font-weight]{fill:var(--ink)}
+.slg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.slg button{min-height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:transparent;text-align:left;line-height:1.25;font-size:15px}
+.slg button span{display:flex;align-items:center;gap:6px}.slg i{width:12px;height:4px;border-radius:2px;flex:none}
+.slg button[aria-pressed=true]{background:var(--sel);border-color:var(--gold)}.slg .dim{opacity:.5}
+.seg button{padding:0 4px}

@@ -1,4 +1,4 @@
-# Składa stronę: świeże nagłówki RSS + pliki z repozytorium. Uruchamia się po każdym zapisie i co ok. 15 minut.
+# Składa stronę: świeże nagłówki RSS, godzinowe kursy walut + pliki z repozytorium. Uruchamia się po każdym zapisie i co ok. 15 minut.
 # Gdy Pages nie są jeszcze włączone (Settings → Pages → Source: GitHub Actions), przebieg kończy się bez błędu.
 name: Strona
 on:
@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * 1-5'
     - cron: '7 */3 * * 0,6'
+    - cron: '7,37 21-23 * * 0'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,14 +35,29 @@ jobs:
         run: |
           curl -fsS -m 20 "$BASE/news.json" -o /tmp/old.json || true
           python3 tools/news.py news.json /tmp/old.json || true
+      - name: Kursy walut
+        if: steps.pages.outcome == 'success'
+        env:
+          BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          # historia tygodnia jest tylko na stronie, więc przebieg z harmonogramu nie może jej zgubić
+          for i in 1 2 3; do
+            code=$(curl -sS -m 20 -o /tmp/fx_old.json -w '%{http_code}' "$BASE/fx.json?t=$RANDOM" || true)
+            if [ "$code" = 200 ] || [ "$code" = 404 ]; then break; fi
+            sleep 5
+          done
+          echo "poprzednie kursy: $code"
+          if [ "$code" != 200 ]; then rm -f /tmp/fx_old.json; fi
+          if [ "$code" != 200 ] && [ "$code" != 404 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 1; fi
+          python3 tools/fx.py fx.json /tmp/fx_old.json data/fx_start.json || cp /tmp/fx_old.json fx.json || true
       - name: Pliki strony
         if: steps.pages.outcome == 'success'
         run: |
           mkdir _site
-          cp -r index.html live.js live.css manifest.webmanifest icon-192.png icon-512.png data _site/
-          if [ -f news.json ]; then cp news.json _site/; fi
+          cp -r index.html live.js sila.js live.css manifest.webmanifest icon-192.png icon-512.png data _site/
+          for f in news.json fx.json; do if [ -f $f ]; then cp $f _site/; fi; done
           # numer wersji w adresie, żeby telefon nie trzymał starego skryptu
-          sed -i "s#\"live\.js\"#\"live.js?v=${GITHUB_SHA::7}\"#; s#\"live\.css\"#\"live.css?v=${GITHUB_SHA::7}\"#" _site/index.html
+          sed -i "s#\"live\.js\"#\"live.js?v=${GITHUB_SHA::7}\"#; s#\"sila\.js\"#\"sila.js?v=${GITHUB_SHA::7}\"#; s#\"live\.css\"#\"live.css?v=${GITHUB_SHA::7}\"#" _site/index.html
           grep -c "?v=" _site/index.html
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outcome == 'success'

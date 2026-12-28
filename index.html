@@ -56,7 +56,7 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <div id="lq"></div>
   <p class="st"><span id="stan">Wczytuję dane…</span><span id="pxl"></span></p>
   <p class="verdict" id="verdict"></p>
-  <div class="seg" id="seg" role="group" aria-label="Grupa instrumentów"><button data-g="0">Majors</button><button data-g="1">Crossy</button><button data-g="2">Indeksy</button></div>
+  <div class="seg" id="seg" role="group" aria-label="Grupa instrumentów"><button data-g="3">Ogólna</button><button data-g="0">Majors</button><button data-g="1">Crossy</button><button data-g="2">Indeksy</button></div>
 </div></header>
 <nav class="pairs" aria-label="Instrumenty"><div id="pairs"></div></nav>
 
@@ -219,6 +219,12 @@ svg text{font:500 13px "IBM Plex Sans Condensed",system-ui,sans-serif;fill:var(-
   <p id="bst" class="sm" style="margin:-4px 0 12px"></p>
   <div class="card"><div id="tgt"></div><div id="banks"></div></div>
 </section>
+<section id="s-sila" hidden>
+  <div class="sg"><div class="sh"><h2>Od początku tygodnia</h2><span class="sm mute num" id="hw"></span></div><div class="card"><div class="sgp" id="gw"></div><div class="slg" id="lw" role="group" aria-label="Legenda: tydzień"></div></div></div>
+  <div class="sg"><div class="sh"><h2 id="td">Od początku dnia</h2><span class="sm mute num" id="hd"></span></div><div class="card"><div class="sgp" id="gd"></div><div class="slg" id="ld" role="group" aria-label="Legenda: dzień"></div></div></div>
+  <p class="sm mute" style="margin-top:12px">Dotknij waluty w legendzie, aby ją wyróżnić. Przesuń palcem po wykresie, aby zobaczyć wartości z wybranej godziny.</p>
+  <p class="sm mute" id="sn2" style="margin-top:8px"></p>
+</section>
 <section id="s-newsy">
   <h2>Wiadomości</h2>
   <div class="flt" id="nwf" role="group" aria-label="Zakres wiadomości" hidden></div>
@@ -237,6 +243,7 @@ svg text{font:500 13px "IBM Plex Sans Condensed",system-ui,sans-serif;fill:var(-
 <nav class="tabs" aria-label="Sekcje"><div id="tabs"></div></nav>
 
 <script src="live.js"></script>
+<script src="sila.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -247,11 +254,11 @@ const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n),mn=s=>esc(s).replace(/(^|\s)-(?=\
 const IDX=['DXY','US500','SPY','QQQ'],isI=p=>IDX.includes(p),isE=p=>p==='SPY'||p==='QQQ',ETF=['kurs','mapa','wolumen','aktywne','sektory','newsy'];
 const dec=p=>isI(p)||p.includes('JPY')?2:4,nf=(v,d=2)=>{const [i,f]=Math.abs(v).toFixed(d).split('.');return(v<0&&+(i+'.'+(f??0))?'−':'')+i.replace(/\B(?=(\d{3})+$)/g,'\u202f')+(f?','+f:'')},fx=(v,p)=>nf(v,dec(p)),pc=v=>(v>0?'+':'')+nf(v)+'%',pcl=v=>v>0?'L':v<0?'S':'N';
 const cls=d=>d==='LONG'?'L':d==='SHORT'?'S':'N',today=()=>iso(new Date());
-const GROUPS=[['EUR/USD','GBP/USD','AUD/USD','NZD/USD','USD/CHF','USD/JPY'],['GBP/AUD','GBP/NZD','EUR/AUD','EUR/NZD','EUR/CAD','GBP/CAD'],IDX],GN=['Majors','Crossy','Indeksy'],PAIRS=GROUPS.flat(),lastIn=['EUR/USD','GBP/AUD','DXY'],TV={USD:'DXY',EUR:'EXY',GBP:'BXY',JPY:'JXY',CHF:'SXY',AUD:'AXY',NZD:'ZXY',CAD:'CXY'};
+const GROUPS=[['EUR/USD','GBP/USD','AUD/USD','NZD/USD','USD/CHF','USD/JPY'],['GBP/AUD','GBP/NZD','EUR/AUD','EUR/NZD','EUR/CAD','GBP/CAD'],IDX],GN=['Majors','Crossy','Indeksy','Ogólna'],PAIRS=[...GROUPS.flat(),'SILA'],lastIn=['EUR/USD','GBP/AUD','DXY','SILA'],TV={USD:'DXY',EUR:'EXY',GBP:'BXY',JPY:'JXY',CHF:'SXY',AUD:'AXY',NZD:'ZXY',CAD:'CXY'};
 const NAME={USD:'Dolar amerykański',EUR:'Euro',GBP:'Funt brytyjski',JPY:'Jen japoński',CHF:'Frank szwajcarski',AUD:'Dolar australijski',NZD:'Dolar nowozelandzki',CAD:'Dolar kanadyjski'};
 const COMP=[['bc','Bank centralny',2],['makro','Dane makro',2],['ryzyko','Sentyment ryzyka',2],['trend','Trend D1/W1',2],['cot_retail','COT + retail',4]];
-const SEC={wykres:'Wykres',sentyment:'Sentyment',koszyk:'Koszyk',nastroje:'Nastroje',kurs:'Wykres',mapa:'Mapa',wolumen:'Wolumen',aktywne:'Aktywne',sektory:'Sektory',punkty:'Punkty',kalendarz:'Kalendarz',prognozy:'Prognozy',banki:'Banki',newsy:'Newsy'};
-const LAY={fx:['wykres','sentyment','punkty','kalendarz','banki','newsy'],DXY:['wykres','koszyk','punkty','kalendarz','banki','newsy'],US500:['wykres','nastroje','kalendarz','prognozy','newsy'],SPY:ETF,QQQ:ETF};
+const SEC={wykres:'Wykres',sentyment:'Sentyment',koszyk:'Koszyk',nastroje:'Nastroje',kurs:'Wykres',mapa:'Mapa',wolumen:'Wolumen',aktywne:'Aktywne',sektory:'Sektory',punkty:'Punkty',kalendarz:'Kalendarz',prognozy:'Prognozy',banki:'Banki',newsy:'Newsy',sila:'Siła'};
+const LAY={fx:['wykres','sentyment','punkty','kalendarz','banki','newsy'],DXY:['wykres','koszyk','punkty','kalendarz','banki','newsy'],US500:['wykres','nastroje','kalendarz','prognozy','newsy'],SPY:ETF,QQQ:ETF,SILA:['sila']};
 let tabs=[];const Q=()=>isI(pair)?I[pair]:M.pairs[pair],LV=()=>pair==='US500'?I.US500.lv:X?.pairs[pair],CS=()=>isI(pair)?['USD']:pair.split('/');
 function layout(p){const t=LAY[p]??LAY.fx;for(const k in SEC)$('s-'+k).hidden=!t.includes(k);if(t!==tabs){tabs=t;$('tabs').innerHTML=t.map(k=>`<button data-s="${k}">${SEC[k]}</button>`).join('')}}
 let M,C,B,X,I,K,lsrc='j',pair='EUR/USD',ccy='EUR',sel=null,off=new Set(),hi=false,all=false;
@@ -266,6 +273,9 @@ const mark=()=>{let k=tabs[0];for(const t of tabs)if($('s-'+t).getBoundingClient
 addEventListener('scroll',mark,{passive:true});addEventListener('hashchange',()=>{const p=fromHash();if(p&&M&&(!isI(p)||I&&(!isE(p)||K)))show(p)});
 
 function show(p){
+  document.body.classList.toggle('og',p==='SILA');
+  if(p==='SILA'){pair=p;mem.set('para',p);layout(p);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='3');if(b.dataset.g==='2')b.hidden=!I}
+    $('pair').textContent='Siła walut';$('px').textContent=$('pxl').textContent='';dispatchEvent(new Event('majors:sila'));return}
   pair=p;ccy=isI(p)?'USD':p.slice(0,3)==='USD'?p.slice(4):p.slice(0,3);sel=null;off.clear();mem.set('para',p);
   const g=GROUPS.findIndex(x=>x.includes(p));lastIn[g]=p;layout(p);
   for(const b of $('seg').children){b.setAttribute('aria-pressed',+b.dataset.g===g);if(b.dataset.g==='2')b.hidden=!I}
@@ -557,7 +567,7 @@ const get=n=>fetch('data/'+n+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw
 const load=()=>Promise.all([...['market','calendar','banks'].map(get),...['fxs','index','stocks'].map(n=>get(n).catch(()=>null))]).then(r=>{const sg=JSON.stringify(r);if(sg===load.s)return;load.s=sg;[M,C,B,X,I,K]=r;if(!X||!I)I=null;if(!I)K=null;
   FT=`Ceny, retail, S/R i punktacja: Trading Journal, stan ${M.stan}; EUR/CAD i GBP/CAD: forexsentiment.live. Świece D1: Myfxbook (majors i EUR/NZD) oraz Pound Sterling Live (pozostałe crossy). Drugie źródło S/R: FXStreet${X?' ('+dm(X.asof)+')':''}. Kalendarz (${dm(C.asof)}): ActionForex, signalpro.markets, Admiral Markets, CIBC, Reuters i journal. Scenariusze i komentarze to materiał informacyjny, nie rekomendacja.`;
   let m=mem.get('para');if(m==='SPY/QQQ')m=mem.get('etf')==='QQQ'?'QQQ':'SPY';const ok=p=>p&&PAIRS.includes(p)&&(!isI(p)||I&&(!isE(p)||K)),h=fromHash();show(ok(h)?h:ok(m)?m:'EUR/USD');
-  if(load.r)return;load.r=1;let ow=0;const ro=new ResizeObserver(()=>{const w=document.querySelector('main').clientWidth;if(w===ow)return;ow=w;if(isE(pair)){course();treemap();volume(vi??undefined)}else{chart();if(!isI(pair))senti()}});ro.observe(document.querySelector('main'));
+  if(load.r)return;load.r=1;let ow=0;const ro=new ResizeObserver(()=>{const w=document.querySelector('main').clientWidth;if(w===ow)return;ow=w;if(pair==='SILA')return;if(isE(pair)){course();treemap();volume(vi??undefined)}else{chart();if(!isI(pair))senti()}});ro.observe(document.querySelector('main'));
 }).catch(e=>{console.error(e);if(!M)$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});
 load();addEventListener('majors:reload',load);
 }
