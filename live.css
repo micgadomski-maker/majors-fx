@@ -25,7 +25,7 @@
 
 /* zakładka „Ogólna”: siła walut */
 :root{--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#008a17,#0aac23);--c6:light-dark(#6a4ce2,#9887ef);--c7:light-dark(#ec4647,#eb6263)}
-.og #lq,.og .pairs,.og .tabs,.og #s-live,.og #foot{display:none}
+.og #lq,.st #lq,.st #s-live,.og .pairs,.og .tabs,.og #s-live,.og #foot{display:none}
 .og .top{border-bottom:3px solid var(--gold)}.og{padding-bottom:20px}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}.sh h2{margin:0;font-size:20px}.sh span{flex:none}
 .sg+.sg{margin-top:22px}

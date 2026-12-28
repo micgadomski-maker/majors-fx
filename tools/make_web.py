@@ -51,9 +51,9 @@ R('<p class="sm mute" id="foot"','''<section id="s-newsy">
 </section>
 <p class="sm mute" id="foot"''')
 R("ETF=['kurs','mapa','wolumen','aktywne','sektory']","ETF=['kurs','mapa','wolumen','aktywne','sektory','newsy']")
-R("banki:'Banki'};","banki:'Banki',newsy:'Newsy'};")
+R("banki:'Banki',","banki:'Banki',newsy:'Newsy',")
 R("'kalendarz','banki']","'kalendarz','banki','newsy']",2);R("'kalendarz','prognozy']","'kalendarz','prognozy','newsy']")
-R("if(b)$('s-'+b.dataset.s).scrollIntoView","if(b)$('s-'+(b.dataset.s===tabs[0]?'live':b.dataset.s)).scrollIntoView")
+R("if(b)$('s-'+b.dataset.s).scrollIntoView","if(b)$('s-'+(b.dataset.s===tabs[0]&&pair!=='SETUPY'?'live':b.dataset.s)).scrollIntoView")
 R("  foot();\n  if(isI(p))return index(p);","  foot();dispatchEvent(new CustomEvent('majors:show',{detail:{pair:p,cs:CS()}}));\n  if(isI(p))return index(p);")
 R("return L.map(l=>l.h).join('')+F.arts","return L.map(l=>l.h).join('')+'<p class=\"sm mute art\">Odległości liczone od zapisanego kursu, nie od notowania na żywo.</p>'+F.arts")
 R("const get=n=>fetch(","addEventListener('majors:map',()=>K&&isE(pair)&&treemap());\nconst get=n=>fetch(")
@@ -62,16 +62,17 @@ R(".then(r=>{[M,C,B,X,I,K]=r;",".then(r=>{const sg=JSON.stringify(r);if(sg===loa
 R("  let ow=0;const ro=new ResizeObserver","  if(load.r)return;load.r=1;let ow=0;const ro=new ResizeObserver")
 R("}).catch(()=>{$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});","}).catch(e=>{console.error(e);if(!M)$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'});\nload();addEventListener('majors:reload',load);")
 # zakładka „Ogólna”: siła walut (sila.js, fx.json)
-R('<button data-g="0">Majors</button>','<button data-g="3">Ogólna</button><button data-g="0">Majors</button>')
-R("GN=['Majors','Crossy','Indeksy'],PAIRS=GROUPS.flat(),lastIn=['EUR/USD','GBP/AUD','DXY']","GN=['Majors','Crossy','Indeksy','Ogólna'],PAIRS=[...GROUPS.flat(),'SILA'],lastIn=['EUR/USD','GBP/AUD','DXY','SILA']")
-R("banki:'Banki',newsy:'Newsy'};","banki:'Banki',newsy:'Newsy',sila:'Siła'};")
-R("SPY:ETF,QQQ:ETF};","SPY:ETF,QQQ:ETF,SILA:['sila']};")
+R('<button data-g="3">Setupy</button>','<button data-g="4">Ogólna</button><button data-g="3">Setupy</button>')
+R("GN=['Majors','Crossy','Indeksy','Setupy'],PAIRS=[...GROUPS.flat(),'SETUPY'],lastIn=['EUR/USD','GBP/AUD','DXY','SETUPY']","GN=['Majors','Crossy','Indeksy','Setupy','Ogólna'],PAIRS=[...GROUPS.flat(),'SETUPY','SILA'],lastIn=['EUR/USD','GBP/AUD','DXY','SETUPY','SILA']")
+R("p!=='SETUPY'&&(!isI(p)","p!=='SETUPY'&&p!=='SILA'&&(!isI(p)")
+R("uwagi:'Uwagi'};","uwagi:'Uwagi',sila:'Siła'};")
+R("SETUPY:['kupno','sprzedaz','uwagi']};","SETUPY:['kupno','sprzedaz','uwagi'],SILA:['sila']};")
 R("function show(p){\n","""function show(p){
   document.body.classList.toggle('og',p==='SILA');
-  if(p==='SILA'){pair=p;mem.set('para',p);layout(p);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='3');if(b.dataset.g==='2')b.hidden=!I}
+  if(p==='SILA'){pair=p;mem.set('para',p);layout(p);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='4');if(b.dataset.g==='2')b.hidden=!I}
     $('pair').textContent='Siła walut';$('px').textContent=$('pxl').textContent='';dispatchEvent(new Event('majors:sila'));return}
 """)
-R("if(w===ow)return;ow=w;","if(w===ow)return;ow=w;if(pair==='SILA')return;")
+R("if(pair==='SETUPY')return;","if(pair==='SETUPY'||pair==='SILA')return;")
 R('<section id="s-newsy">','''<section id="s-sila" hidden>
   <div class="sg"><div class="sh"><h2>Od początku tygodnia</h2><span class="sm mute num" id="hw"></span></div><div class="card"><div class="sgp" id="gw"></div><div class="slg" id="lw" role="group" aria-label="Legenda: tydzień"></div></div></div>
   <div class="sg"><div class="sh"><h2 id="td">Od początku dnia</h2><span class="sm mute num" id="hd"></span></div><div class="card"><div class="sgp" id="gd"></div><div class="slg" id="ld" role="group" aria-label="Legenda: dzień"></div></div></div>

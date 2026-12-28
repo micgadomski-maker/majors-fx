@@ -2,7 +2,7 @@
    Dane: fx.json (tools/fx.py), wiersz = [czas unix, ile EUR, GBP, JPY, CHF, AUD, NZD, CAD za 1 USD].
    Siła waluty = jej średnia zmiana wobec siedmiu pozostałych, w procentach. */
 {
-const $=i=>document.getElementById(i),CC=['USD','EUR','GBP','JPY','CHF','AUD','NZD','CAD'],on=()=>document.body.classList.contains('og');
+const $=i=>document.getElementById(i),CC=['USD','EUR','GBP','JPY','CHF','AUD','NZD','CAD'],on=()=>document.body.classList.contains('og'),any=()=>on()||document.body.classList.contains('st'),send=()=>{if(D)dispatchEvent(new CustomEvent('majors:fx',{detail:D}))};
 const f=(o,t)=>new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',...o}).format(t*1e3),hm=t=>f({hour:'2-digit',minute:'2-digit'},t),dn=t=>f({weekday:'short'},t).replace('.','').replace('niedz','nd').replace('pon','pn').replace('wto','wt').replace('sobota','sob'),dm=t=>+f({day:'numeric'},t)+'.'+f({month:'2-digit'},t).padStart(2,'0'),day=t=>f({year:'numeric',month:'2-digit',day:'2-digit'},t);
 const pc=v=>{const s=Math.abs(v).toFixed(2);return(+s?v>0?'+':'−':'')+s.replace('.',',')+'%'};
 let D=null,err=false,pick=null,last=0;const S={w:null,d:null};
@@ -59,16 +59,16 @@ const clock=(t,z)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{
 const open=t=>{const c=clock(t,'America/New_York');return c>=61200&&c<=493200};
 /* gdy zapisany kurs ma ponad godzinę, strona dobiera najnowszy prosto ze źródła */
 let api=0;
-const top=()=>{const n=Date.now()/1e3,l=D?.rows.at(-1);if(!l||!on()||n-l[0]<3900||!open(n)||Date.now()-api<6e5)return;api=Date.now();
+const top=()=>{const n=Date.now()/1e3,l=D?.rows.at(-1);if(!l||!any()||n-l[0]<3900||!open(n)||Date.now()-api<6e5)return;api=Date.now();
   return fetch('https://api.exchangerate.fun/latest?base=USD').then(r=>r.json()).then(j=>{const t=+j.timestamp,w=[t,...D.cc.map(c=>+j.rates[c])];
     if(!(t>D.rows.at(-1)[0])||!open(t)||w.some((x,i)=>!(x>0)||i&&Math.abs(Math.log(x/l[i]))>.05))return;
-    D.rows.push(w);D.week=t-clock(t,'America/New_York')+61200;D.day=t-clock(t,'Europe/Warsaw')%86400;draw()}).catch(()=>{})};
-const get=()=>{if(Date.now()-last<6e4&&D){draw();return top()}last=Date.now();fetch('fx.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.rows?.length)throw 0;D=j;err=false}).catch(()=>{err=true}).then(draw).then(top)};
+    D.rows.push(w);D.week=t-clock(t,'America/New_York')+61200;D.day=t-clock(t,'Europe/Warsaw')%86400;draw();send()}).catch(()=>{})};
+const get=()=>{if(Date.now()-last<6e4&&D){draw();send();return top()}last=Date.now();fetch('fx.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.rows?.length)throw 0;D=j;err=false}).catch(()=>{err=true}).then(()=>{draw();send();return top()})};
 for(const k of'wd'){
   $('l'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;pick=pick===c?null:c;draw();$('l'+k).querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true})};
   const g=$('g'+k),end=()=>{if(!g.geo||!S[k]||S[k].length<2)return;const c=g.querySelector('.cur');if(c)c.innerHTML='';legend(k)};
   for(const n of['pointerdown','pointermove'])g.addEventListener(n,e=>scrub(k,e));for(const n of['pointerleave','pointerup','pointercancel'])g.addEventListener(n,end);
 }
-addEventListener('majors:sila',()=>{draw();get()});addEventListener('majors:reload',()=>on()&&get());
+addEventListener('majors:sila',()=>{draw();get()});addEventListener('majors:reload',()=>any()&&get());addEventListener('majors:fxget',get);
 let w0=0;new ResizeObserver(()=>{const w=$('gw').clientWidth;if(w&&w!==w0){w0=w;D&&draw()}}).observe($('gw'));
 }
