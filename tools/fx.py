@@ -23,7 +23,8 @@ def main():
                 if good(r): rows.setdefault(int(r[0]),r)
         except Exception as e: print(f'UWAGA {a}: {type(e).__name__}')
     try:
-        j=json.loads(U.urlopen(U.Request(URL,headers={'User-Agent':'MajorsFX personal dashboard'}),timeout=20).read())
+        q=U.urlopen(U.Request(URL,headers={'User-Agent':'MajorsFX personal dashboard','Origin':'https://micgadomski-maker.github.io'}),timeout=20)
+        print('odczyt z przeglądarki (CORS):',q.headers.get('Access-Control-Allow-Origin') or 'nie');j=json.loads(q.read())
         r=[int(j['timestamp'])]+[float(j['rates'][c]) for c in CC];last=rows[max(rows)] if rows else None
         jump=max(abs(math.log(r[i]/last[i])) for i in range(1,8)) if last else 0
         if not good(r): print('UWAGA: odczyt poza zakresem, pomijam',r)
