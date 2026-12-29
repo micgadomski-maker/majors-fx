@@ -2,7 +2,7 @@
    Strona wysyła zdarzenie "majors:show" z {pair, cs}; reszta danych pochodzi z data/*.json. */
 {
 const $=i=>document.getElementById(i),dark=matchMedia('(prefers-color-scheme:dark)');
-const SYM={DXY:'CAPITALCOM:DXY',US500:'FOREXCOM:SPXUSD',SPY:'AMEX:SPY',QQQ:'NASDAQ:QQQ'},sym=p=>SYM[p]??'FX:'+p.replace('/','');
+const SYM={DXY:'CAPITALCOM:DXY',US500:'FOREXCOM:SPXUSD',SPY:'AMEX:SPY',QQQ:'NASDAQ:QQQ'},sym=p=>SYM[p]??'OANDA:'+p.replace('/','');
 const LAND={EUR:'eu,de,fr,it,es',USD:'us',GBP:'gb',JPY:'jp',CHF:'ch',AUD:'au',NZD:'nz',CAD:'ca'};
 const NOTE={DXY:'Kwotowanie DXY z Capital.com; może się nieco różnić od indeksu ICE.',US500:'Na żywo widać CFD na S&P 500 (FOREX.com), który idzie za indeksem kasowym. Kontrakt ES jest notowany wyżej, a wsparcia i opory niżej dotyczą kontraktu ES.',SPY:'Notowania giełdowe są tu opóźnione o 15 minut.',QQQ:'Notowania giełdowe są tu opóźnione o 15 minut.'};
 const theme=()=>dark.matches?'dark':'light',esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -29,7 +29,7 @@ function live(d){
   /* zapisany kurs znika z nagłówka dopiero, gdy moduł na żywo naprawdę się pojawi */
   const ok=()=>{if(q.isConnected&&q.querySelector('iframe'))root.classList.add('live-ok')};new MutationObserver((_,o)=>{ok();if(q.querySelector('iframe'))o.disconnect()}).observe(q,{childList:true,subtree:true});
   tv($('lc'),'advanced-chart',{width:'100%',height:410,symbol:S,interval:etf?'30':'60',timezone:'Europe/Warsaw',theme:t,style:'1',locale:'pl',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'},410,'Wykres '+p,page);
-  $('ln').textContent=NOTE[p]??'Kurs i wykres odświeżają się same. Źródło notowań: FXCM.';
+  $('ln').textContent=NOTE[p]??'Kurs i wykres odświeżają się same. Źródło notowań: OANDA.';
   $('lcal').hidden=!!etf;
   if(!etf)lazy($('lcalw'),()=>tv($('lcalw'),'events',{colorTheme:t,isTransparent:true,width:'100%',height:460,locale:'pl',importanceFilter:'0,1',countryFilter:d.cs.map(c=>LAND[c]).join(',')},460,'Kalendarz ekonomiczny','https://pl.tradingview.com/economic-calendar/'));
   if(etf){mapmode(mm);lazy($('lmap'),()=>tv($('lmap'),'stock-heatmap',{dataSource:p==='SPY'?'SPX500':'NASDAQ100',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',locale:'pl',colorTheme:t,hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'600'},600,'Heatmapa akcji','https://pl.tradingview.com/heatmap/stock/'))}

@@ -306,7 +306,7 @@ function show(p){
   $('pxl').textContent=n.close?'zamknięcie '+dd(n.t):dd(n.t)+', '+n.t.slice(11,16);
   $('stan').textContent='Journal: '+M.stan;
   $('verdict').innerHTML=`Bias <b>${esc(q.bias)}</b>, ${esc(q.bias_label)}.${q.conf.includes('/')?` Zgodność źródeł: <b>${esc(q.conf)}</b>.`:' Waluty mają zbliżoną punktację.'}${q.obs?' Para tylko do obserwacji.':''}`;
-  $('plan').innerHTML=bold(q.plan);$('tv').href='https://www.tradingview.com/chart/?symbol=FX%3A'+p.replace('/','')+'&interval=240';
+  $('plan').innerHTML=bold(q.plan);$('tv').href='https://www.tradingview.com/chart/?symbol=OANDA%3A'+p.replace('/','')+'&interval=240';
   $('cap').textContent='Słupek: zakres dnia (H–L). Linia: otwarcie, odczyty z journala i zamknięcie; przerywana, gdy odczytów nie było. Dotknij wykresu, aby zobaczyć kurs.';$('fxh').textContent='Wsparcia i opory z FXStreet';$('wh').textContent='Ostatnie 5 sesji';document.querySelector('.srcs').hidden=false;
   $('planbox').open=false;$('planbox').hidden=!q.plan;$('note').textContent=q.note??'';levels();chart();senti();rank();calendar();banks();mark();
 }
