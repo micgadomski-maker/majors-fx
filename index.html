@@ -640,7 +640,7 @@ function notes(A,top){
   let ex1='';const u=[],T=[...top[1],...top[-1]],li=(b,t)=>u.push(`<li><b>${b}</b> ${t}</li>`),nm=L=>L.map(x=>x.p).join(', ');
   const ex=c=>T.map(x=>[x,x.p==='DXY'?c==='USD'?x.dir:0:isI(x.p)?0:x.p.startsWith(c)?x.dir:x.p.endsWith(c)?-x.dir:0]);
   for(const c of['USD','EUR','GBP','AUD','NZD','CHF','CAD','JPY'])for(const k of[1,-1]){const L=ex(c).filter(r=>r[1]===k).map(r=>r[0]);if(L.length>=3)ex1||=`${L.length} z ${T.length} kandydatów to gra na ${k>0?'mocnego':'słabego'} ${c}, czyli jedna ekspozycja.`,li('Jedna ekspozycja:',`${nm(L)} to ten sam zakład na ${k>0?'mocnego':'słabego'} ${c}. Licz je razem, a nie jako ${L.length} ${L.length<5?'osobne pozycje':'osobnych pozycji'}.`)}
-  const cl=A.filter(x=>x.dir&&Math.min(x.dS??1e9,x.dR??1e9)<=x.adr*.2).sort((a,b)=>Math.min(a.dS??1e9,a.dR??1e9)/a.adr-Math.min(b.dS??1e9,b.dR??1e9)/b.adr).slice(0,5);
+  const cl=A.filter(x=>x.dir&&!x.st&&Math.min(x.dS??1e9,x.dR??1e9)<=x.adr*.2).sort((a,b)=>Math.min(a.dS??1e9,a.dR??1e9)/a.adr-Math.min(b.dS??1e9,b.dR??1e9)/b.adr).slice(0,5);
   if(cl.length)li('Przy poziomie:',cl.map(x=>{const s=(x.dS??1e9)<(x.dR??1e9);return`${x.p} ${dist(x.p,s?x.dS:x.dR)} ${s?'nad wsparciem':'pod oporem'} ${lf(x.p,(s?x.lo:x.hi)[0][0])}`}).join('; ')+'.');
   const e=A.filter(x=>x.ext);if(e.length)li('Skrajny retail (sygnał kontra):',e.map(x=>`${x.p} ${x.ext}% long`).join(', ')+'.');
   const now=cet(Date.now()/1e3-1800),end=cet(Date.now()/1e3+3*86400),ev=C.events.filter(v=>v.i===3&&v.d+'T'+(v.t||'23:59')>now&&v.d+'T'+(v.t||'00:00')<end).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
