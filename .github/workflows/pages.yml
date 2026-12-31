@@ -1,89 +1,26 @@
-# Składa stronę: świeże nagłówki RSS, godzinowe kursy walut + pliki z repozytorium. Uruchamia się po każdym zapisie i co ok. 15 minut.
-# Gdy Pages nie są jeszcze włączone (Settings → Pages → Source: GitHub Actions), przebieg kończy się bez błędu.
+# Strona wyłączona 31.12.2026. Wysyła tylko pustą stronę informacyjną; bez harmonogramu.
 name: Strona
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '7,22,37,52 * * * 1-5'
-    - cron: '7 */3 * * 0,6'
-    - cron: '7,37 21-23 * * 0'
-  workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 jobs:
-  # Źródło podaje nowy kurs dopiero jakiś czas po pełnej godzinie. Przebieg z harmonogramu czeka na niego tutaj,
-  # poza kolejką „pages”, więc nie wstrzymuje zapisów.
-  kurs:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 tools/fx.py --wait
   strona:
-    needs: kurs
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     concurrency:
       group: pages
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      # zawsze najnowszy stan gałęzi: w czasie czekania mógł dojść nowy zapis
       - uses: actions/checkout@v4
-        with:
-          ref: main
-      - id: pages
-        uses: actions/configure-pages@v5
-        continue-on-error: true
-      - name: Wiadomości z RSS
-        if: steps.pages.outcome == 'success'
-        env:
-          BASE: ${{ steps.pages.outputs.base_url }}
-        run: |
-          curl -fsS -m 20 "$BASE/news.json" -o /tmp/old.json || true
-          python3 tools/news.py news.json /tmp/old.json || true
-      - name: Kursy walut
-        if: steps.pages.outcome == 'success'
-        env:
-          BASE: ${{ steps.pages.outputs.base_url }}
-        run: |
-          # historia tygodnia jest tylko na stronie, więc przebieg z harmonogramu nie może jej zgubić
-          for i in 1 2 3; do
-            code=$(curl -sS -m 20 -o /tmp/fx_old.json -w '%{http_code}' "$BASE/fx.json?t=$RANDOM" || true)
-            if [ "$code" = 200 ] || [ "$code" = 404 ]; then break; fi
-            sleep 5
-          done
-          echo "poprzednie kursy: $code"
-          if [ "$code" != 200 ]; then rm -f /tmp/fx_old.json; fi
-          if [ "$code" != 200 ] && [ "$code" != 404 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 1; fi
-          python3 tools/fx.py fx.json /tmp/fx_old.json data/fx_start.json || cp /tmp/fx_old.json fx.json || true
-      - name: Pliki strony
-        if: steps.pages.outcome == 'success'
-        run: |
-          mkdir _site
-          cp -r index.html live.js sila.js live.css manifest.webmanifest icon-192.png icon-512.png data _site/
-          for f in news.json fx.json; do if [ -f $f ]; then cp $f _site/; fi; done
-          # numer wersji w adresie, żeby telefon nie trzymał starego skryptu
-          V=$(git rev-parse --short=7 HEAD)
-          sed -i "s#\"live\.js\"#\"live.js?v=${V}\"#; s#\"sila\.js\"#\"sila.js?v=${V}\"#; s#\"live\.css\"#\"live.css?v=${V}\"#" _site/index.html
-          grep -c "?v=" _site/index.html
+      - uses: actions/configure-pages@v5
+      - run: mkdir _site && cp index.html _site/
       - uses: actions/upload-pages-artifact@v3
-        if: steps.pages.outcome == 'success'
       - id: deploy
-        if: steps.pages.outcome == 'success'
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      # chwilowa awaria GitHuba nie może zgubić odczytu
-      - name: Przerwa przed ponowieniem
-        if: steps.deploy.outcome == 'failure'
-        run: sleep 60
-      - id: deploy2
-        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
