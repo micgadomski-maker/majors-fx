@@ -298,7 +298,7 @@ function show(p){
   const g=GROUPS.findIndex(x=>x.includes(p));lastIn[g]=p;layout(p);
   for(const b of $('seg').children){b.setAttribute('aria-pressed',+b.dataset.g===g);if(b.dataset.g==='2')b.hidden=!I}
   $('pairs').innerHTML=GROUPS[g].filter(x=>!isE(x)||K).map(x=>`<button data-p="${x}" aria-pressed="${x===p}">${x}</button>`).join('')+GN.map((n,i)=>i===g||i===2&&!I?'':`<button data-g="${i}">${n}</button>`).join('');
-  const on=$('pairs').querySelector('[aria-pressed=true]');$('pairs').scrollLeft=on.offsetLeft-120;
+  const on=$('pairs').querySelector('[aria-pressed=true]');$('pairs').scrollLeft+=on.getBoundingClientRect().left-$('pairs').getBoundingClientRect().left-120;
   foot();dispatchEvent(new CustomEvent('majors:show',{detail:{pair:p,cs:CS()}}));
   if(isI(p))return index(p);
   const q=M.pairs[p],n=q.now;
@@ -620,9 +620,10 @@ function setupy(){
   pair='SETUPY';mem.set('para',pair);layout(pair);for(const b of $('seg').children){b.setAttribute('aria-pressed',b.dataset.g==='3');if(b.dataset.g==='2')b.hidden=!I}
   dispatchEvent(new Event('majors:fxget'));
   const A=PAIRS.filter(p=>p!=='SETUPY'&&p!=='SILA'&&(!isI(p)||I&&(p==='DXY'||K))).map(p=>{try{return setup(p)}catch(e){console.error(p,e);return null}}).filter(Boolean),ord=(a,b)=>b.sum-a.sum||b.pl-a.pl||Math.abs(b.bias)-Math.abs(a.bias);
-  const top={};
+  const top={},ref=A.reduce((m,x)=>x.n.t.slice(0,10)>m?x.n.t.slice(0,10):m,''),pb=(d=>{do d=add(d,-1);while(d.getDay()%6===0);return iso(d)})(ds(ref)); /* st: 1 kurs z poprzedniego dnia handlu, 2 starszy */
+  for(const x of A){const d=x.n.t.slice(0,10);x.st=d<pb?2:d<ref?1:0}
   for(const k of[1,-1]){
-    const L=A.filter(x=>x.dir===k).sort(ord),T=top[k]=L.filter(x=>!x.obs).slice(0,3),Z=L.filter(x=>!T.includes(x));
+    const L=A.filter(x=>x.dir===k).sort(ord),T=top[k]=L.filter(x=>!x.obs&&!x.st).slice(0,3),Z=L.filter(x=>!T.includes(x));
     $('su'+k).innerHTML=T.map((x,i)=>card(x,i+1)).join('')+(T.length?'':'<div class="card su">Dziś nic nie wskazuje tego kierunku.</div>')+(Z.length?`<div class="card su"><h3>Pozostałe</h3>${Z.map(row).join('')}</div>`:'');
   }
   $('pair').textContent='Setupy';$('px').textContent=$('pxl').textContent='';const fxn=A.find(x=>!isI(x.p)).n;$('stan').textContent=`Kursy FX: ${when(fxn)}. Punktacja: ${dd(M.asof??M.stan)}`;
@@ -632,9 +633,9 @@ function card(x,i){
   const w=x.dS!=null&&x.dR!=null?Math.max(3,Math.min(97,x.dS/(x.dS+x.dR)*100)):null,c=(L,k,d,s)=>L[0]?`<div><small class="${k<0?'L':'S'}">${k<0?'wsparcie':'opór'}</small><b class="num">${lf(x.p,L[0][0])}</b><small><b class="num" style="font-size:15px">${dist(x.p,d)}</b> ${k<0?'niżej':'wyżej'}</small>${s?'<small class="mute">także wg FXStreet</small>':''}${L[1]?`<small class="mute num">potem ${lf(x.p,L[1][0])} (${dist(x.p,Math.abs(L[1][0]-x.px))})</small>`:''}</div>`:`<div><small class="mute">${k<0?'wsparcie':'opór'}: brak</small></div>`;
   return`<div class="card su"><div class="t"><button class="go" data-p="${x.p}"><b>${i}. ${x.p}</b><small class="num">${lf(x.p,x.px)}, ${when(x.n)}</small></button><div class="pt num"><b>${x.sum}</b>/10<small>sygnał ${x.s}/7</small></div></div>
   ${w!=null?`<div class="rg" aria-hidden="true"><i class="a"></i><i class="b"></i><em style="left:${w}%"></em></div>`:''}<div class="sr">${c(x.lo,-1,x.dS,x.same[0])}${c(x.hi,1,x.dR,x.same[1])}</div>
-  <p class="pl">${x.txt}</p><details><summary>Skąd ta ocena</summary>${x.why.map(r=>`<div class="pr"><span>${esc(r[0])}</span><b class="num">${r[1]}</b></div>`).join('')}</details></div>`;
+  ${''}<p class="pl">${x.txt}</p><details><summary>Skąd ta ocena</summary>${x.why.map(r=>`<div class="pr"><span>${esc(r[0])}</span><b class="num">${r[1]}</b></div>`).join('')}</details></div>`;
 }
-const row=x=>`<button class="rs go" data-p="${x.p}"><span><b>${x.p}</b>${x.obs?' <small style="display:inline">tylko obserwacja</small>':''}</span><b class="num">${x.sum}/10</b><small class="num">${[x.dS!=null&&`wsparcie ${lf(x.p,x.lo[0][0])} (${dist(x.p,x.dS)})`,x.dR!=null&&`opór ${lf(x.p,x.hi[0][0])} (${dist(x.p,x.dR)})`].filter(Boolean).join(', ')}</small></button>`;
+const row=x=>`<button class="rs go" data-p="${x.p}"><span><b>${x.p}</b>${x.obs?' <small style="display:inline">tylko obserwacja</small>':''}${x.st?` <small class="S" style="display:inline">${x.st>1?'stary kurs, ':'kurs: '}${dd(x.n.t)}</small>`:''}</span><b class="num">${x.sum}/10</b><small class="num">${[x.dS!=null&&`wsparcie ${lf(x.p,x.lo[0][0])} (${dist(x.p,x.dS)})`,x.dR!=null&&`opór ${lf(x.p,x.hi[0][0])} (${dist(x.p,x.dR)})`].filter(Boolean).join(', ')}</small></button>`;
 function notes(A,top){
   let ex1='';const u=[],T=[...top[1],...top[-1]],li=(b,t)=>u.push(`<li><b>${b}</b> ${t}</li>`),nm=L=>L.map(x=>x.p).join(', ');
   const ex=c=>T.map(x=>[x,x.p==='DXY'?c==='USD'?x.dir:0:isI(x.p)?0:x.p.startsWith(c)?x.dir:x.p.endsWith(c)?-x.dir:0]);
@@ -642,7 +643,7 @@ function notes(A,top){
   const cl=A.filter(x=>x.dir&&Math.min(x.dS??1e9,x.dR??1e9)<=x.adr*.2).sort((a,b)=>Math.min(a.dS??1e9,a.dR??1e9)/a.adr-Math.min(b.dS??1e9,b.dR??1e9)/b.adr).slice(0,5);
   if(cl.length)li('Przy poziomie:',cl.map(x=>{const s=(x.dS??1e9)<(x.dR??1e9);return`${x.p} ${dist(x.p,s?x.dS:x.dR)} ${s?'nad wsparciem':'pod oporem'} ${lf(x.p,(s?x.lo:x.hi)[0][0])}`}).join('; ')+'.');
   const e=A.filter(x=>x.ext);if(e.length)li('Skrajny retail (sygnał kontra):',e.map(x=>`${x.p} ${x.ext}% long`).join(', ')+'.');
-  const now=cet(Date.now()/1e3),end=cet(Date.now()/1e3+3*86400),ev=C.events.filter(v=>v.i===3&&v.d+'T'+(v.t||'23:59')>now&&v.d+'T'+(v.t||'00:00')<end).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  const now=cet(Date.now()/1e3-1800),end=cet(Date.now()/1e3+3*86400),ev=C.events.filter(v=>v.i===3&&v.d+'T'+(v.t||'23:59')>now&&v.d+'T'+(v.t||'00:00')<end).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
   li('Ważne publikacje w 3 dni:',ev.length?ev.slice(0,5).map(v=>`${dd(v.d)}${v.t?', '+v.t:''} ${v.c} ${esc(v.n)}`).join('; ')+'.':'brak.');
   const z=A.filter(x=>x.neu);if(z.length)li('Bez kierunku:',nm(z)+'. Punktacja jest neutralna, więc nie trafiają do rankingu.');
   if(A.some(x=>x.obs&&x.dir))li('Tylko obserwacja:',nm(A.filter(x=>x.obs&&x.dir))+', zgodnie z oznaczeniem w journalu. Jest na liście „Pozostałe”.');
